@@ -1,0 +1,672 @@
+[
+   {
+     "id": "qubit-basics",
+     "title": "1. What is a Qubit?",
+     "level": "beginner",
+     "category": "conceptual",
+     "description": "Discover the qubit using the Bloch sphere and simple analogies",
+     "objectives": [
+       "Understand a qubit vs a classical bit",
+       "Navigate the Bloch sphere representation",
+       "Prepare |0⟩ and |1⟩ and interpret measurements"
+     ],
+     "concept": {
+       "analogy": "A spinning coin vs a coin at rest: qubits can represent directions on a sphere.",
+       "science": "Pure qubit states live on the Bloch sphere; Pauli gates rotate the state; measurement projects onto the computational basis."
+     },
+     "coding": {
+      "task": "Build a 1-qubit circuit, apply X, and measure counts.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.x(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1024).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nx q[0];\nmeasure q[0] -> c[0];"
+    },
+     "steps": [
+       {
+         "phase": "concrete",
+         "title": "Coin Flip Analogy",
+         "content": "A classical bit is like a coin at rest: heads (0) or tails (1). A qubit is like a spinning coin: a blend of both until you look.",
+         "action": "showInfo",
+         "target": "#bloch-sphere"
+       },
+       {
+         "phase": "pictorial",
+         "title": "Explore the Bloch Sphere",
+         "content": "Drag/rotate the Bloch sphere. North pole is |0⟩, south pole is |1⟩. Any point on the surface is a valid qubit state.",
+         "action": "highlightElement",
+         "target": "#bloch-sphere"
+       },
+       {
+         "phase": "abstract",
+         "title": "Prepare |0⟩ and |1⟩",
+         "content": "Use X gate to flip |0⟩ ↔ |1⟩ and watch the sphere update.",
+         "action": "requireGate",
+         "target": "X"
+       },
+       {
+         "phase": "abstract",
+         "title": "Practice Quiz",
+         "content": "Check your understanding of qubits",
+         "action": "quiz",
+         "quiz": [
+           { "q": "A qubit can be in a superposition of |0⟩ and |1⟩.", "choices": ["False","True"], "answer": 1 },
+           { "q": "The Bloch sphere represents a qubit's state.", "choices": ["False","True"], "answer": 1 }
+         ]
+       }
+     ]
+   },
+   {
+     "id": "superposition-basics",
+     "title": "2. Superposition",
+     "level": "beginner",
+     "category": "interactive",
+     "description": "Master the magical concept of quantum superposition",
+     "objectives": [
+       "Build |+⟩ using H on |0⟩",
+       "Understand probabilistic measurement",
+       "Observe 50/50 outcomes over many shots"
+     ],
+     "concept": {
+       "analogy": "A coin mid-spin represents a superposition—only when you catch it (measure) do you see heads or tails.",
+       "science": "H maps |0⟩→|+⟩ and |1⟩→|−⟩, creating equal amplitudes in the computational basis, leading to ~50/50 measurement outcomes."
+     },
+     "coding": {
+      "task": "Prepare |+⟩ and measure 1000 shots; confirm ~50/50.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nres = execute(qc, Aer.get_backend('qasm_simulator'), shots=1000).result()\nprint(res.get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+     "steps": [
+       {
+         "phase": "concrete",
+         "title": "Many-Coin Thought Experiment",
+         "content": "Imagine flipping many fair coins. Half are heads, half tails on average. Superposition behaves similarly in measurement outcomes.",
+         "action": "showInfo"
+       },
+       {
+         "phase": "pictorial",
+         "title": "Create |+⟩ with H",
+         "content": "Drag an H gate to q0 to create (|0⟩+|1⟩)/√2.",
+         "action": "requireGate",
+         "target": "H"
+       },
+       {
+         "phase": "abstract",
+         "title": "See Probabilities",
+         "content": "Observe the probability bar chart: P(0)=50%, P(1)=50%.",
+         "action": "highlightElement",
+         "target": "#probability-chart"
+       },
+       {
+         "phase": "abstract",
+         "title": "Measure Repeatedly",
+         "content": "Press Run multiple times and see outcomes approach 50/50.",
+         "action": "requireRun",
+         "minRuns": 5
+       },
+       {
+         "phase": "abstract",
+         "title": "Practice Quiz",
+         "content": "Answer a few checks on superposition.",
+         "action": "quiz",
+         "quiz": [
+           { "q": "H|0⟩ = ?", "choices": ["|1⟩","|+⟩","|−⟩"], "answer": 1 },
+           { "q": "Expected outcomes for |+⟩ measurement?", "choices": ["100% 0","50/50","100% 1"], "answer": 1 }
+         ]
+       }
+     ]
+   },
+   {
+    "id": "entanglement-intro",
+    "title": "Quantum Entanglement Unveiled",
+    "level": "beginner",
+    "category": "interactive",
+    "description": "Discover the spookiest quantum phenomenon",
+    "objectives": [
+      "Create a Bell state (H on q0, CNOT q0→q1)",
+      "Observe correlated measurements",
+      "Describe entanglement as non-classical correlation"
+    ],
+    "concept": {
+      "analogy": "Paired coins that always match when revealed.",
+      "science": "Entangled qubits share joint states that cannot be factored; measurements exhibit strong correlations across bases."
+    },
+    "coding": {
+      "task": "Create a Bell pair (H on q0, CNOT q0->q1) and measure correlations.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(2,2)\nqc.h(0); qc.cx(0,1)\nqc.measure([0,1],[0,1])\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1024).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\nh q[0];\ncx q[0],q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];"
+    },
+    "steps": [
+       {
+         "phase": "concrete",
+         "title": "Paired Coins Analogy",
+         "content": "Two coins rigged so that when one is heads the other is always heads too. Entanglement creates perfect correlations like this.",
+         "action": "showInfo"
+       },
+       {
+         "phase": "pictorial",
+         "title": "Dual Bloch Spheres",
+         "content": "We'll create a Bell state and observe linked behavior.",
+         "action": "highlightElement",
+         "target": "#dual-bloch-spheres"
+       },
+       {
+         "phase": "pictorial",
+         "title": "See Linked Motion",
+         "content": "This animation shows two linked indicators to suggest entanglement correlations.",
+         "action": "showAnimation",
+         "target": "dual-bloch-spheres"
+       },
+       {
+         "phase": "abstract",
+         "title": "Create a Bell Pair",
+         "content": "1) H on q0. 2) CNOT with q0 control → q1 target.",
+         "action": "requireCircuit",
+         "gates": [
+           { "type": "H", "targets": [0] },
+           { "type": "CNOT", "controls": [0], "targets": [1] }
+         ]
+       },
+       {
+         "phase": "abstract",
+         "title": "Correlated Measurements",
+         "content": "Run several times and inspect measurement correlations.",
+         "action": "requireRun",
+         "minRuns": 5
+       },
+       { "phase": "abstract", "title": "Practice Quiz", "content": "Check your understanding", "action": "quiz", "quiz": [
+         { "q": "Bell state measurements are correlated.", "choices": ["False","True"], "answer": 1 },
+         { "q": "To create a Bell pair, which two gates?", "choices": ["Z, X","H, CNOT","H, H"], "answer": 1 }
+       ]}
+     ]
+   },
+   {
+    "id": "measurement-collapse",
+    "title": "Quantum Measurement",
+    "level": "beginner",
+    "category": "conceptual",
+    "description": "Learn how observing quantum systems changes them",
+    "objectives": [
+      "Explain measurement collapse",
+      "Relate outcomes to probabilities",
+      "Understand stochastic behavior over many shots"
+    ],
+    "concept": {
+      "analogy": "A spinning coin stops when you look: measurement forces a definite outcome.",
+      "science": "Measurement samples from the probability distribution |α|^2, |β|^2 and collapses the state to the observed eigenstate."
+    },
+    "coding": {
+      "task": "Prepare |+⟩ then measure repeatedly to observe collapse.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1024).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+       {
+         "phase": "concrete",
+         "title": "Looking Fixes the Coin",
+         "content": "A spinning coin stops when you look: measurement forces a definite outcome.",
+         "action": "showAnimation",
+         "target": "wavefunction-collapse"
+       },
+       {
+         "phase": "pictorial",
+         "title": "Collapse from |+⟩",
+         "content": "Create |+⟩ (H on |0⟩), add a measurement, and observe collapse on the Bloch sphere.",
+         "action": "requireGateSequence",
+         "sequence": ["H", "MEASURE"]
+       },
+       {
+         "phase": "abstract",
+         "title": "Repeat Trials",
+         "content": "Run multiple times to see the stochastic nature of outcomes.",
+         "action": "requireRun",
+         "minRuns": 5
+       },
+       { "phase": "abstract", "title": "Practice Quiz", "content": "Quick check", "action": "quiz", "quiz": [
+         { "q": "Measurement changes the state.", "choices": ["False","True"], "answer": 1 },
+         { "q": "|0⟩ measured returns 1 with probability?", "choices": ["0","0.5","1"], "answer": 0 }
+       ]}
+     ]
+   },
+   {
+    "id": "primer-classical-vs-quantum",
+    "title": "What is Quantum Computing?",
+    "level": "beginner",
+    "category": "foundations",
+    "description": "Discover the basics of quantum computing through everyday analogies",
+    "objectivesIntro": "By the end of this module, you will be able to:",
+    "objectives": [
+      "Understand what makes quantum computers different from classical computers",
+      "Learn about qubits and how they differ from classical bits",
+      "Explore real-world applications of quantum computing",
+      "Gain intuition for quantum phenomena through analogies"
+    ],
+    "concept": {
+      "analogy": "Imagine you're flipping a coin. In our everyday world, when the coin lands, it's either heads OR tails. But quantum particles are like magical coins that can be both heads AND tails at the same time – this is called superposition. It's only when we 'look' (measure) that it 'decides' to be heads or tails.",
+      "science": "In quantum mechanics, particles can exist in multiple states simultaneously (superposition). A qubit can be in a superposition of |0⟩ and |1⟩. Measurement collapses the state to a definite classical outcome with probabilities determined by amplitudes."
+    },
+    "coding": {
+      "task": "Prepare |0⟩ and measure 1000 shots; confirm ~100% '0' counts.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1)\nqc.measure(0,0)\nresult = execute(qc, Aer.get_backend('qasm_simulator'), shots=1000).result()\nprint(result.get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+       {
+         "phase": "concrete",
+         "title": "Bits vs Qubits",
+         "content": "A bit is either 0 or 1. A qubit can be in a superposition of |0⟩ and |1⟩ until measured.",
+         "action": "showInfo"
+       },
+       {
+         "phase": "pictorial",
+         "title": "See Superposition Collapse",
+         "content": "Use the animation to 'Measure' a superposition and observe collapse to 0 or 1.",
+         "action": "showAnimation",
+         "target": "wavefunction-collapse"
+       },
+       {
+        "phase": "abstract",
+        "title": "Key Takeaway",
+        "content": "Measurement produces a definite classical outcome and disturbs the quantum state.",
+        "action": "showInfo"
+      },
+      {
+        "phase": "abstract",
+        "title": "Quick Quiz",
+        "content": "Check your understanding of core ideas",
+        "action": "quiz",
+        "quiz": [
+          { "q": "A qubit can be in a superposition before measurement.", "choices": ["False","True"], "answer": 1 },
+          { "q": "Entanglement creates correlations stronger than classical limits.", "choices": ["False","True"], "answer": 1 },
+          { "q": "Which is a typical quantum advantage example?", "choices": ["Sorting","Searching","Drawing"], "answer": 1 }
+        ]
+      }
+    ]
+  },
+   {
+    "id": "math-linear-algebra-lite",
+    "title": "0.1 Linear Algebra Lite",
+    "level": "beginner",
+    "category": "foundations",
+    "objectives": [
+      "Understand vectors as arrows",
+      "Learn about gates as rotations/reflections",
+      "Prepare |+⟩ and measure"
+    ],
+    "concept": {
+      "analogy": "Vectors as arrows in a 2D plane.",
+      "science": "Gates as linear transformations (rotations/reflections) on the Bloch sphere."
+    },
+    "coding": {
+      "task": "Prepare |+⟩ and measure; confirm ~50/50 outcomes.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nresult = execute(qc, Aer.get_backend('qasm_simulator'), shots=1000).result()\nprint(result.get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+       {
+         "phase": "concrete",
+         "title": "Vectors as Arrows",
+         "content": "Think of |0⟩ and |1⟩ as two basis arrows. Superpositions are sums of arrows.",
+         "action": "showInfo"
+       },
+       {
+         "phase": "pictorial",
+         "title": "Gates as Rotations/Reflections",
+         "content": "H spreads amplitude; X flips |0⟩ and |1⟩; Z flips phase on |1⟩.",
+         "action": "showInfo"
+       },
+       {
+         "phase": "abstract",
+         "title": "Try H then Measure",
+         "content": "Place H then Measure to see 50/50 outcomes.",
+         "action": "requireGateSequence",
+         "sequence": ["H","MEASURE"]
+       }
+     ]
+   },
+   {
+    "id": "circuits-gates-fundamentals",
+    "title": "Quantum Gates Fundamentals",
+    "level": "beginner",
+    "category": "circuits",
+    "description": "Master the building blocks of quantum circuits",
+    "objectives": [
+      "Recognize H, X, Z and their effects",
+      "Predict outcomes on |0⟩, |1⟩, |+⟩, |−⟩",
+      "Relate gates to rotations and reflections"
+    ],
+    "concept": {
+      "analogy": "Gates are like simple moves that rotate or flip an arrow on a compass.",
+      "science": "Pauli gates act as π-rotations about axes; H maps between computational and Hadamard bases."
+    },
+    "coding": {
+      "task": "Apply H, then Z, then measure; compare to H-only outcomes.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.z(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1000).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nz q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Gates as Actions", "content": "Think of gates as instructions that transform the qubit's state.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Try H, X, Z", "content": "Place H/X/Z on q0 and observe changes.", "action": "requireGate", "target": "H" },
+      { "phase": "abstract", "title": "Reflect and Rotate", "content": "H spreads amplitude, X flips |0⟩↔|1⟩, Z flips phase on |1⟩.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Quick check on gate effects", "action": "quiz", "quiz": [
+        { "q": "Which gate flips |0⟩ ↔ |1⟩?", "choices": ["H","X","Z"], "answer": 1 },
+        { "q": "Z primarily flips which property?", "choices": ["Amplitude","Phase","Frequency"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "circuits-building",
+    "title": "Building Quantum Circuits",
+    "level": "intermediate",
+    "category": "circuits",
+    "description": "Combine gates to create powerful quantum programs",
+    "objectives": [
+      "Compose sequences to reach a target state",
+      "Understand the role of measurement",
+      "Debug ordering and verify outcomes"
+    ],
+    "concept": {
+      "analogy": "Like a recipe: the order of steps matters to get the right taste.",
+      "science": "Interference depends on gate order; measurement projects and halts coherent evolution."
+    },
+    "coding": {
+      "task": "Build H → MEASURE and inspect 50/50 counts.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1000).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "From Steps to Circuit", "content": "Arrange gates to reach a target state.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Try a Sequence", "content": "Create |+⟩ then measure.", "action": "requireGateSequence", "sequence": ["H","MEASURE"] },
+      { "phase": "abstract", "title": "Run It", "content": "Execute the circuit and view outcomes.", "action": "requireRun", "minRuns": 3 },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Order and measurement", "action": "quiz", "quiz": [
+        { "q": "Adding a gate after MEASURE changes the result.", "choices": ["True","False"], "answer": 1 },
+        { "q": "Circuits are sensitive to gate order.", "choices": ["False","True"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "circuits-analysis-debugging",
+    "title": "Circuit Analysis & Debugging",
+    "level": "intermediate",
+    "category": "circuits",
+    "description": "Learn to analyze and debug quantum circuits",
+    "objectives": [
+      "Identify issues causing unexpected outcomes",
+      "Fix sequences to match intended behavior",
+      "Verify fixes with repeated runs"
+    ],
+    "concept": {
+      "analogy": "Troubleshooting a recipe: tweak the steps to get the desired taste.",
+      "science": "Phase relations and interference are fragile; small ordering mistakes produce big changes in statistics."
+    },
+    "coding": {
+      "task": "Start from a misordered sequence and correct it; compare counts.",
+      "snippet": "# Fix: move MEASURE to the end\nfrom qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=512).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Spot the Issue", "content": "Identify why a circuit doesn't yield expected results.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Fix the Sequence", "content": "Adjust gates to match the target behavior.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Verify by Running", "content": "Run multiple times to confirm the fix.", "action": "requireRun", "minRuns": 3 },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Debugging checks", "action": "quiz", "quiz": [
+        { "q": "First thing to check when results are wrong?", "choices": ["Backend","Gate order","Theme"], "answer": 1 },
+        { "q": "Interference is insensitive to ordering.", "choices": ["True","False"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "programming-qiskit-intro",
+    "title": "Introduction to Qiskit",
+    "level": "intermediate",
+    "category": "programming",
+    "description": "Learn IBM's quantum programming framework",
+    "objectives": [
+      "Build basic circuits",
+      "Execute on a simulator",
+      "Read measurement counts"
+    ],
+    "concept": {
+      "analogy": "Blueprint → assemble → run → inspect the output.",
+      "science": "Circuits compile to a lower-level representation; shots sample the measurement distribution."
+    },
+    "coding": {
+      "task": "Create H+MEASURE circuit and print counts.",
+      "snippet": "from qiskit import QuantumCircuit, Aer, execute\nqc = QuantumCircuit(1,1); qc.h(0); qc.measure(0,0)\nprint(execute(qc, Aer.get_backend('qasm_simulator'), shots=1024).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "What is Qiskit?", "content": "IBM's quantum SDK for building and running circuits.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Circuit Snippet", "content": "Prepare |+⟩ and measure in code (preview).", "action": "showInfo" },
+      { "phase": "abstract", "title": "Next: Run Snippets", "content": "We'll enable in-browser code execution later.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Qiskit basics", "action": "quiz", "quiz": [
+        { "q": "Which Qiskit component defines circuits?", "choices": ["Aer","QuantumCircuit","Execute"], "answer": 1 },
+        { "q": "What are 'shots' in a simulation?", "choices": ["Qubit count","Number of samples","Gate depth"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "programming-cirq-fundamentals",
+    "title": "Google Cirq Fundamentals",
+    "level": "intermediate",
+    "category": "programming",
+    "description": "Master Google's quantum programming framework",
+    "objectives": [
+      "Create a simple Cirq circuit",
+      "Sample results from a simulator",
+      "Compare Cirq APIs with other SDKs"
+    ],
+    "concept": {
+      "analogy": "Arrange operations in moments to choreograph actions in time.",
+      "science": "Cirq structures circuits as moments; simulators approximate ideal or noisy execution."
+    },
+    "coding": {
+      "task": "Create |+⟩ in Cirq and sample counts.",
+      "snippet": "# Cirq sketch\nimport cirq\nq = cirq.LineQubit(0)\nqc = cirq.Circuit(cirq.H(q), cirq.measure(q))\nprint(cirq.Simulator().run(qc, repetitions=1000))",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "What is Cirq?", "content": "Google's framework for quantum circuits and devices.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Circuit Snippet", "content": "Create a simple circuit in Cirq (preview).", "action": "showInfo" },
+      { "phase": "abstract", "title": "Compare SDKs", "content": "See how APIs differ across SDKs.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Cirq checks", "action": "quiz", "quiz": [
+        { "q": "Cirq organizes operations into __.", "choices": ["gates","moments","layers"], "answer": 1 },
+        { "q": "Cirq provides a simulator for sampling.", "choices": ["False","True"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "programming-quantum-ml",
+    "title": "Quantum Machine Learning",
+    "level": "advanced",
+    "category": "programming",
+    "description": "Explore the intersection of quantum computing and AI",
+    "objectives": [
+      "Explain variational circuits and cost functions",
+      "Understand VQE/QAOA intuition",
+      "Experiment with a tiny parameterized circuit"
+    ],
+    "concept": {
+      "analogy": "Tune knobs to minimize an error meter.",
+      "science": "Parameterized ansatz + classical optimizer minimize an objective; gradients or gradient-free methods update parameters."
+    },
+    "coding": {
+      "task": "Try Ry(θ) and inspect P(1) as θ changes.",
+      "snippet": "from math import pi\nfrom qiskit import QuantumCircuit, Aer, execute\nfor theta in [0, pi/4, pi/2, 3*pi/4]:\n    qc = QuantumCircuit(1,1); qc.ry(theta,0); qc.measure(0,0)\n    counts = execute(qc, Aer.get_backend('qasm_simulator'), shots=1024).result().get_counts()\n    print(theta, counts)",
+      "qasm": "// Parameterized in QASM-like form\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\n// Example for theta=pi/4\nu3(0.785398,0,0) q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Where ML Meets Quantum", "content": "Intuition for variational circuits.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "VQA Intuition", "content": "Amplitude shaping via parameterized gates.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Applications", "content": "Classification/regression previews.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "VQA basics", "action": "quiz", "quiz": [
+        { "q": "VQA parameters are learned by a __.", "choices": ["quantum optimizer","classical optimizer","manual slider only"], "answer": 1 },
+        { "q": "QAOA alternates between __ and __.", "choices": ["cost and mixer","H and Z","Z and X"], "answer": 0 }
+      ]}
+    ]
+  },
+  {
+    "id": "advanced-error-correction",
+    "title": "Quantum Error Correction",
+    "level": "advanced",
+    "category": "advanced",
+    "description": "Protect quantum information from noise",
+    "objectives": [
+      "Explain why QEC is needed",
+      "Outline repetition code intuition",
+      "Recognize hardware and near-term strategies"
+    ],
+    "concept": {
+      "analogy": "Triplicate a bit and vote to catch errors.",
+      "science": "Syndrome measurements detect errors without collapsing logical information; decoding corrects likely errors."
+    },
+    "coding": {
+      "task": "Simulate repetition-style majority voting (conceptual).",
+      "snippet": "# simple majority vote demo in Python\nimport random\nshots=100\nerrors=0\nfor _ in range(shots):\n    bits=[1,1,1]\n    # random flip with p=0.1\n    for i in range(3):\n        if random.random()<0.1: bits[i]^=1\n    vote = 1 if sum(bits)>=2 else 0\n    errors += (vote!=1)\nprint('logical error rate ~', errors/shots)",
+      "qasm": "// Illustrative only (no real QEC)\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[3];\ncreg c[3];\nx q[0]; x q[1]; x q[2]; // prepare |111>\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];\nmeasure q[2] -> c[2];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Noise and Protection", "content": "Why error correction is needed.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Simple Codes", "content": "High-level idea of repetition codes.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Outlook", "content": "Hardware realities and near-term strategies.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "QEC basics", "action": "quiz", "quiz": [
+        { "q": "Goal of QEC is to __ errors.", "choices": ["ignore","detect/correct","hide"], "answer": 1 },
+        { "q": "Syndrome measurement collapses the logical state.", "choices": ["True","False"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "advanced-quantum-cryptography",
+    "title": "Quantum Cryptography",
+    "level": "advanced",
+    "category": "advanced",
+    "description": "Secure communication using quantum mechanics",
+    "objectives": [
+      "Explain BB84 intuition",
+      "Describe how eavesdropping is detected",
+      "Relate basis choice to error rates"
+    ],
+    "concept": {
+      "analogy": "Send arrows using two rulers; mismatched rulers cause errors.",
+      "science": "Measuring in the wrong basis introduces disturbance; error rates reveal interception."
+    },
+    "coding": {
+      "task": "Simulate random basis choices and estimate error rate with an eavesdropper.",
+      "snippet": "# sketch: random bases, flip on mismatch, count errors",
+      "qasm": "// Illustrative BB84 single qubit\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\n// sender chooses H or I randomly (here H)\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "BB84 Intuition", "content": "Use non-orthogonal states for secure key exchange.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Eavesdropping Effects", "content": "Measurement disturbance reveals interception.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Applications", "content": "QKD overview and practical notes.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "QKD basics", "action": "quiz", "quiz": [
+        { "q": "Eavesdropping increases error rates.", "choices": ["False","True"], "answer": 1 },
+        { "q": "Using the wrong basis causes disturbance.", "choices": ["False","True"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "advanced-quantum-optimization",
+    "title": "Quantum Optimization",
+    "level": "advanced",
+    "category": "advanced",
+    "description": "Solve complex optimization problems with quantum algorithms",
+    "objectives": [
+      "Describe variational optimization (VQE/QAOA)",
+      "Relate parameters to cost landscapes",
+      "Identify example application areas"
+    ],
+    "concept": {
+      "analogy": "Adjust knobs to lower a landscape's height (energy).",
+      "science": "Parameterized circuits are optimized to minimize an expectation value related to the problem."
+    },
+    "coding": {
+      "task": "Vary θ in a single-qubit Ry and track P(1) as a toy cost.",
+      "snippet": "from math import pi\nfrom qiskit import QuantumCircuit, Aer, execute\nbackend = Aer.get_backend('qasm_simulator')\nfor theta in [0, pi/6, pi/3, pi/2]:\n    qc = QuantumCircuit(1,1); qc.ry(theta,0); qc.measure(0,0)\n    print(theta, execute(qc, backend, shots=1000).result().get_counts())",
+      "qasm": "// Parameterized example\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[1];\ncreg c[1];\nu3(1.0472,0,0) q[0]; // approx pi/3\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Why Optimization?", "content": "Many real problems are optimization tasks.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "VQE/QAOA Intuition", "content": "Variational methods for optimization.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Examples", "content": "Preview applications to routing and scheduling.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Practice Quiz", "content": "Optimization basics", "action": "quiz", "quiz": [
+        { "q": "QAOA alternates between __ and __.", "choices": ["cost and mixer","H and Z","measure and reset"], "answer": 0 },
+        { "q": "Variational algorithms minimize a cost function.", "choices": ["False","True"], "answer": 1 }
+      ]}
+    ]
+  },
+  {
+    "id": "algorithms-deutsch",
+    "title": "Deutsch's Algorithm",
+    "level": "intermediate",
+    "category": "algorithms",
+    "description": "Classify an unknown function as constant or balanced with a single query",
+    "objectives": [
+      "Describe constant vs balanced oracles",
+      "Explain how interference yields the answer in one query",
+      "Run a tiny oracle circuit and read the result bit"
+    ],
+    "concept": {
+      "analogy": "Ask a clever question once to know if a rule always outputs the same or varies.",
+      "science": "Prepare superposition, call oracle U_f, interfere with H; the output bit indicates constant vs balanced."
+    },
+    "coding": {
+      "task": "Implement a simple constant and balanced oracle and verify the outcome bit differs.",
+      "snippet": "# pseudocode / small sketch for Deutsch in Qiskit\nfrom qiskit import QuantumCircuit, Aer, execute\nbackend = Aer.get_backend('qasm_simulator')\n\n# balanced oracle for f(x)=x\nqc = QuantumCircuit(2,1)\nqc.x(1)\nqc.h([0,1])\nqc.cx(0,1)\nqc.h(0)\nqc.measure(0,0)\nprint(execute(qc, backend, shots=1024).result().get_counts())",
+      "qasm": "OPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[1];\nx q[1];\nh q[0]; h q[1];\ncx q[0],q[1];\nh q[0];\nmeasure q[0] -> c[0];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Balanced vs Constant", "content": "Classify oracles with one query.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Oracle Visualization", "content": "See how the oracle affects phase.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Run the Idea", "content": "Sketch a circuit that distinguishes the two.", "action": "showInfo" }
+    ]
+  },
+  {
+    "id": "algorithms-grover",
+    "title": "Grover's Search Algorithm",
+    "level": "intermediate",
+    "category": "algorithms",
+    "description": "Search faster by amplifying the probability of the marked item",
+    "objectives": [
+      "Explain amplitude amplification",
+      "Relate iteration count to success probability",
+      "Observe amplification in a small example"
+    ],
+    "concept": {
+      "analogy": "Each iteration is like steering a spotlight toward the target.",
+      "science": "Oracle phase-flip + diffusion operator reflect about mean to rotate amplitude toward the solution."
+    },
+    "coding": {
+      "task": "Run a 2–3 qubit Grover example with one marked state and compare success across iterations.",
+      "snippet": "# sketch: build oracle + diffusion, repeat k times\n# print counts for k in {1,2,3}",
+      "qasm": "// Grover sketch (2 qubits, mark |11>)\nOPENQASM 2.0;\ninclude \"qelib1.inc\";\nqreg q[2];\ncreg c[2];\n// init superposition\nh q[0]; h q[1];\n// oracle for |11>: z on both with cz\ncz q[0],q[1];\n// diffusion (sketch)\nh q[0]; h q[1];\nz q[0]; z q[1];\nh q[0]; h q[1];\nmeasure q[0] -> c[0];\nmeasure q[1] -> c[1];"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Find the Marked Item", "content": "Speed up search with amplitude amplification.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "Amplification Demo", "content": "Watch the target state's probability grow.", "action": "showDemo", "target": "grovers-demo" },
+      { "phase": "abstract", "title": "Measure and Verify", "content": "Observe increased success with iterations.", "action": "requireRun", "minRuns": 3 }
+    ]
+  },
+  {
+    "id": "algorithms-shor",
+    "title": "Shor's Factoring Algorithm",
+    "level": "advanced",
+    "category": "algorithms",
+    "description": "Factor large integers via period finding and the quantum Fourier transform",
+    "objectives": [
+      "Relate factoring to period finding",
+      "Understand the role of QFT and interference",
+      "Recognize resource requirements and practical considerations"
+    ],
+    "concept": {
+      "analogy": "Find the rhythm (period) of a hidden tune to decode the song (factors).",
+      "science": "Phase estimation finds the order r; classical post-processing yields nontrivial factors with high probability."
+    },
+    "coding": {
+      "task": "Discuss small-N demos; practical circuits are heavy—show a minimal illustrative scaffold.",
+      "snippet": "# outline only; refer to textbook/Qiskit textbook example for full demo",
+      "qasm": "// Shor's algorithm is too large for a tiny QASM sketch here\n// See Qiskit textbook for full circuits"
+    },
+    "steps": [
+      { "phase": "concrete", "title": "Period Finding", "content": "Reduce factoring to period finding.", "action": "showInfo" },
+      { "phase": "pictorial", "title": "QFT Intuition", "content": "Interference reveals periodicity.", "action": "showInfo" },
+      { "phase": "abstract", "title": "Notes", "content": "Resource requirements and practicality.", "action": "showInfo" }
+    ]
+  }
+]

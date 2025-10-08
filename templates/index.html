@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quantum Circuit Visualizer & Learning Tool</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/tutorial.css" />
+    <!-- Import map so example modules (OrbitControls, ARButton) can resolve 'three' -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/static/vendor/three/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Quantum Circuit Visualizer & Learning Tool</h1>
+      <div class="actions">
+        <label class="inline">
+          Qubits:
+          <select id="numQubitsSel">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+        </label>
+        <div class="controls">
+            <button id="runBtn" class="btn">Run Circuit</button>
+            <button id="stepBtn" class="btn">Step Through</button>
+            <button id="resetBtn" class="btn">Reset</button>
+            <div class="noise-control">
+                <label class="noise-toggle">
+                    <input type="checkbox" id="noiseToggle">
+                    <span class="noise-slider"></span>
+                    <span class="noise-label">Noise</span>
+                </label>
+                <div class="noise-info" title="Simulate decoherence and environmental noise">ⓘ</div>
+            </div>
+            <button id="loadBtn" class="btn">Load QASM</button>
+            <button id="saveBtn" class="btn">Save QASM</button>
+            <input type="file" id="fileInput" accept=".qasm" style="display: none;">
+            <button id="collabBtn" class="btn" title="Start or Join a Collaboration Session">Collaborate</button>
+            <button id="viewARBtn" class="btn" title="View Bloch sphere in Augmented Reality">View in AR</button>
+        </div>
+      </header>
+
+    <main class="layout">
+      <section class="left">
+        <div class="panel">
+          <h2>Gate Palette</h2>
+          <div class="palette" id="palette">
+            <div class="gate" draggable="true" data-gate="H" title="H = superposition gate">H</div>
+            <div class="gate" draggable="true" data-gate="X" title="X = NOT gate">X</div>
+            <div class="gate" draggable="true" data-gate="Y" title="Y = Pauli-Y gate">Y</div>
+            <div class="gate" draggable="true" data-gate="Z" title="Z = Pauli-Z gate">Z</div>
+            <div class="gate" draggable="true" data-gate="S" title="S = Phase gate">S</div>
+            <div class="gate" draggable="true" data-gate="T" title="T = T gate">T</div>
+            <div class="gate" draggable="true" data-gate="CNOT" title="CNOT = Controlled-NOT">CNOT</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>QASM-like Code</h2>
+          <textarea id="qasmEditor" placeholder="// Paste QASM-like code here"></textarea>
+          <div class="panel-actions">
+            <input type="file" id="qasmFile" accept=".txt" />
+            <button id="applyQasmBtn">Apply Code</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="center">
+        <div class="panel">
+          <h2>Circuit Grid</h2>
+          <div class="grid-header">
+            <span id="stepStatus" class="muted">Ready</span>
+          </div>
+          <div id="circuitGrid" class="grid"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Entanglement Graph</h2>
+          <svg id="entanglementGraph" class="entanglement" viewBox="0 0 400 200"></svg>
+        </div>
+      </section>
+
+      <section class="right">
+        <div class="panel">
+          <h2>Bloch Spheres</h2>
+          <div class="bloch-list" id="blochList"></div>
+        </div>
+        <div class="panel">
+          <h2>Phase-Space (Wigner/Husimi)</h2>
+          <div class="panel-actions" style="align-items:center; gap:8px; flex-wrap:wrap;">
+            <label style="font-size:12px; color:#94a3b8">Mode</label>
+            <select id="phaseMode" style="background:#0b1220; color:#e2e8f0; border:1px solid #334155; border-radius:6px; padding:4px 6px;">
+              <option value="husimi">Husimi Q-like (continuous)</option>
+              <option value="wigner">Discrete Wigner (signed)</option>
+            </select>
+            <small style="color:#94a3b8">Husimi: θ vertical (0→π), φ horizontal (0→2π)</small>
+          </div>
+          <div style="display:flex; gap:8px; align-items:flex-start; margin-top:8px; position:relative;">
+            <canvas id="phaseHeatmap" width="384" height="192" class="pre" style="background:#0b1220; border:1px solid #243041; border-radius:8px"></canvas>
+            <canvas id="phaseColorbar" width="56" height="192" class="pre" style="background:#0b1220; border:1px solid #243041; border-radius:8px"></canvas>
+            <div id="phaseTip" style="position:fixed; display:none; z-index:1000; white-space:pre; background:rgba(15,23,42,0.95); color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:6px 8px; font-size:11px; pointer-events:none"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Analysis Features</h2>
+          <div class="feature-buttons">
+            <button class="feature-btn" id="purityBtn" data-feature="purity">
+              <span class="feature-icon">📊</span>
+              <span class="feature-name">Purity & Entropy</span>
+            </button>
+            <button class="feature-btn" id="subsystemFeatureBtn" data-feature="subsystem">
+              <span class="feature-icon">🔬</span>
+              <span class="feature-name">Subsystem Analysis</span>
+            </button>
+            <button class="feature-btn" id="compareBtn" data-feature="compare">
+              <span class="feature-icon">⚖️</span>
+              <span class="feature-name">Compare Circuits</span>
+            </button>
+            <button class="feature-btn" id="explainBtn" data-feature="explain">
+              <span class="feature-icon">💡</span>
+              <span class="feature-name">Circuit Explanation</span>
+            </button>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>AI Assistant</h2>
+          <textarea id="aiInput" placeholder="e.g., Create a Bell state
+e.g., Add H on qubit 0 and CNOT 0->1" style="min-height:80px"></textarea>
+          <div class="panel-actions">
+            <button id="aiTranslateBtn" class="btn" title="Natural language → QASM and apply">Translate & Apply</button>
+            <button id="aiExplainBtn" class="btn" title="Explain current circuit">Explain</button>
+            <button id="aiOptimizeBtn" class="btn" title="Suggest improvements">Optimize</button>
+          </div>
+          <pre id="aiOutput" class="pre" style="max-height:180px; overflow:auto"></pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- Subsystem Analysis Panel -->
+    <div id="subsystem-panel">
+        <!-- Content will be populated by JavaScript -->
+    </div>
+
+    <!-- Collaboration Modal (hidden by default) -->
+    <div id="collabModal" class="feature-modal" style="display:none">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title">Collaboration</h2>
+          <button class="modal-close" id="collabClose">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="panel-actions" style="margin-bottom:12px; align-items:center; gap:10px; display:flex; flex-wrap:wrap;">
+            <input id="collabName" type="text" placeholder="Your name (optional)" style="max-width:220px" />
+            <button id="collabStartBtn" class="btn">Start Session</button>
+            <input id="collabJoinInput" type="text" placeholder="Enter Session ID" style="max-width:200px" />
+            <button id="collabJoinBtn" class="btn">Join</button>
+            <span id="collabStatus" class="chip" style="display:none">Not connected</span>
+            <button id="collabLeaveBtn" class="btn outline" style="display:none">Leave</button>
+          </div>
+          <div class="panel" style="margin-bottom:12px;">
+            <h2>Session Info</h2>
+            <div>Session ID: <span id="collabSessionId">-</span></div>
+            <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+              <small>Share link:</small>
+              <input id="collabShare" readonly style="flex:1; min-width:240px" />
+              <button id="collabCopyLink" class="btn">Copy</button>
+              <small id="collabCopyToast" style="display:none; color:#9ca3af;">Copied</small>
+            </div>
+            <div style="margin-top:6px; color:#9ca3af; font-size:12px;">Share this link with collaborators. Opening it will auto-join the session.</div>
+          </div>
+          <div class="panel" style="margin-bottom:12px;">
+            <h2>Participants</h2>
+            <ul id="collabUsers" style="list-style:none; padding-left:0; margin:0"></ul>
+          </div>
+          <div class="panel" style="margin-bottom:12px;">
+            <h2>Chat</h2>
+            <div id="collabChatLog" class="pre" style="max-height:160px; overflow:auto;"></div>
+            <div class="panel-actions" style="margin-top:8px;">
+              <input id="collabChatText" type="text" placeholder="Message" style="flex:1" />
+              <button id="collabChatSendBtn" class="btn">Send</button>
+            </div>
+          </div>
+          <div class="panel" style="margin-bottom:12px;">
+            <h2>Session Snapshot & Export</h2>
+            <div class="panel-actions" style="flex-wrap:wrap; gap:8px;">
+              <button id="collabSaveSnap" class="btn" title="Download current session circuit as JSON">Save Snapshot</button>
+              <input id="collabLoadFile" type="file" accept="application/json,.json" style="display:none" />
+              <button id="collabLoadSnap" class="btn" title="Load a previously saved session JSON">Load Snapshot</button>
+              <button id="collabExportQasm" class="btn" title="Export current circuit to QASM-like text">Export QASM</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>History</h2>
+            <div class="panel-actions">
+              <button id="collabUndoBtn" class="btn">Undo</button>
+              <button id="collabRedoBtn" class="btn">Redo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Socket.IO client (must be before main.js) -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js" integrity="sha384-mZLF4UVrpi/QTWPA7BjNPEnkIfRFn4ZEO3Qt/HFklTJBj/gBOV8G3HcKn4NfQblz" crossorigin="anonymous"></script>
+    <script>
+      // Initialize Socket.IO with explicit configuration
+      const socket = io({
+        transports: ['websocket'],
+        upgrade: false,
+        reconnection: true,
+        reconnectionAttempts: 5,
+        reconnectionDelay: 1000
+      });
+      
+      // Make socket globally available
+      window.socket = socket;
+    </script>
+    <script src="/static/lessons.js?v=2"></script>
+    <script src="/static/tutorial-utils.js?v=2"></script>
+    <script src="/static/tutorial-dashboard.js?v=2"></script>
+    <script src="/static/tutorial.js?v=2"></script>
+    <script src="/static/subsystemAnalysis.js?v=2"></script>
+    <script src="/static/main.js?v=3" type="module"></script>
+    <script src="/static/phase_ar.js" type="module"></script>
+    
+    <style>
+      /* Tutorial Completion Message */
+      .tutorial-completion {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        animation: fadeIn 0.3s ease-out;
+      }
+      
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      
+      .tutorial-completion .completion-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 10px;
+        text-align: center;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        transform: translateY(0);
+        animation: slideUp 0.4s ease-out;
+      }
+      
+      @keyframes slideUp {
+        from { transform: translateY(20px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+      }
+      
+      .tutorial-completion .completion-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        animation: bounce 1s ease infinite;
+      }
+      
+      @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+      }
+      
+      .tutorial-completion h3 {
+        margin: 0 0 0.5rem 0;
+        color: #2c3e50;
+        font-size: 1.5rem;
+      }
+      
+      .tutorial-completion p {
+        margin: 0 0 1.5rem 0;
+        color: #7f8c8d;
+      }
+      
+      .tutorial-completion .completion-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+      
+      .tutorial-completion .btn {
+        padding: 0.6rem 1.2rem;
+        border: none;
+        border-radius: 5px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+      
+      .tutorial-completion .btn.primary {
+        background: #3498db;
+        color: white;
+      }
+      
+      .tutorial-completion .btn {
+        background: #ecf0f1;
+        color: #2c3e50;
+      }
+      
+      .tutorial-completion .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      
+      .tutorial-completion .btn.primary:hover {
+        background: #2980b9;
+      }
+      
+      .tutorial-completion .btn:hover {
+        background: #bdc3c7;
+      }
+    </style>
+    <!-- AR Overlay -->
+    <div id="arOverlay" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,0.6); align-items:center; justify-content:center;">
+      <div class="panel" style="position:relative; width:min(960px, 96vw); height:min(560px, 80vh);">
+        <button id="arClose" class="btn" style="position:absolute; right:8px; top:8px;">Close</button>
+        <div class="panel-actions" style="gap:12px; align-items:center; margin-bottom:8px;">
+          <label class="inline" style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:12px; color:#94a3b8">Noise / Decoherence</span>
+            <input id="arNoise" type="range" min="0" max="1" step="0.01" value="1" />
+          </label>
+          <label class="inline" style="display:flex; align-items:center; gap:8px;">
+            <input id="arEntangled" type="checkbox" />
+            <span>Entangled View</span>
+          </label>
+          <span id="arStatus" class="chip" style="margin-left:auto">Checking AR…</span>
+        </div>
+        <div id="arMount" style="position:absolute; inset:44px 8px 8px 8px; background:#0b1220; border:1px solid #243041; border-radius:8px;"></div>
+      </div>
+    </div>
+  </body>
+</html>

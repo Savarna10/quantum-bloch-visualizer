@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+
+.card {
+  @apply bg-slate-900 border border-slate-800 rounded p-4 shadow;
+}

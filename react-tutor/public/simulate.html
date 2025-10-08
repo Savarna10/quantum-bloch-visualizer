@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantum Code Simulator</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <style>
+    :root{ color-scheme: dark; }
+    body{ margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Cantarell, Noto Sans, Ubuntu, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'; background:#0f172a; color:#e2e8f0 }
+    .wrap{ max-width: 1100px; margin: 24px auto; padding: 0 16px }
+    .card{ background:#0b1220; border:1px solid #243041; border-radius:12px; padding:16px }
+    .row{ display:flex; gap:12px; align-items:center }
+    .btn{ padding:6px 10px; border-radius:8px; border:1px solid #2b384c; background:#1f2937; color:#e2e8f0; cursor:pointer }
+    .btn.primary{ background:#2563eb; border-color:#1d4ed8 }
+    .btn:disabled{ opacity:.6; cursor:not-allowed }
+    textarea{ width:100%; min-height:240px; background:#0a0f1a; color:#e2e8f0; border:1px solid #243041; border-radius:8px; padding:10px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px }
+    pre{ white-space:pre-wrap; word-break:break-word; background:#000000a0; border:1px solid #273246; border-radius:8px; padding:10px; font-size:12px }
+    .warn{ color:#fbbf24; font-size:12px; margin:6px 0 }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1 style="font-size:20px; margin:0 0 8px 0">Quantum Code Simulator (Pyodide)</h1>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between; margin-bottom:8px">
+        <div style="font-weight:600">Edit and Run</div>
+        <div id="status" style="font-size:12px; color:#94a3b8">Loading Python runtime...</div>
+      </div>
+      <div id="warn" class="warn" style="display:none"></div>
+      <textarea id="code"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="run" class="btn primary" disabled>Run</button>
+        <button id="clear" class="btn">Clear Output</button>
+        <button id="copy" class="btn">Copy Code</button>
+      </div>
+      <div style="margin-top:8px">
+        <pre id="out" style="min-height:120px"></pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const KEY = '__qt_sim_code'
+    const codeEl = document.getElementById('code')
+    const runBtn = document.getElementById('run')
+    const clearBtn = document.getElementById('clear')
+    const copyBtn = document.getElementById('copy')
+    const outEl = document.getElementById('out')
+    const statusEl = document.getElementById('status')
+    const warnEl = document.getElementById('warn')
+
+    // Prefill from sessionStorage
+    try{
+      const s = sessionStorage.getItem(KEY)
+      if(s) codeEl.value = s
+    }catch{}
+
+    // Display basic warnings
+    const codeText = codeEl.value || ''
+    const warns = []
+    if(/\bqiskit\b/.test(codeText)) warns.push('Note: Qiskit cannot run inside Pyodide. Use this page for pure Python sketches or copy code to your local environment.')
+    if(/\bcirq\b/.test(codeText)) warns.push('Note: Cirq cannot run inside Pyodide. Copy to your local environment for execution.')
+    if(warns.length){ warnEl.style.display='block'; warnEl.innerHTML=warns.map(w=>'• '+w).join('\n') }
+
+    // Load Pyodide
+    let pyodide
+    const loader = document.createElement('script')
+    loader.src = 'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js'
+    loader.async = true
+    loader.onload = async ()=>{
+      try{
+        statusEl.textContent = 'Initializing...'
+        pyodide = await loadPyodide({ indexURL:'https://cdn.jsdelivr.net/pyodide/v0.24.1/full/' })
+        statusEl.textContent = 'Ready'
+        runBtn.disabled = false
+      }catch(err){
+        statusEl.textContent = 'Failed to load Python runtime'
+        console.error(err)
+      }
+    }
+    loader.onerror = ()=>{ statusEl.textContent = 'Failed to load Python runtime' }
+    document.head.appendChild(loader)
+
+    async function run(){
+      if(!pyodide) return
+      outEl.textContent = ''
+      runBtn.disabled = true
+      statusEl.textContent = 'Running...'
+      try{
+        const user = codeEl.value
+        sessionStorage.setItem(KEY, user)
+        pyodide.globals.set('code', user)
+        const script = `
+import sys, io, traceback
+__out = io.StringIO()
+__err = io.StringIO()
+__old_out, __old_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = __out, __err
+try:
+    exec(code, globals())
+except Exception:
+    traceback.print_exc()
+finally:
+    sys.stdout, sys.stderr = __old_out, __old_err
+__OUT = __out.getvalue()
+__ERR = __err.getvalue()
+`
+        await pyodide.runPythonAsync(script)
+        const OUT = pyodide.globals.get('__OUT')
+        const ERR = pyodide.globals.get('__ERR')
+        const outStr = (OUT==null?'':String(OUT))
+        const errStr = (ERR==null?'':String(ERR))
+        outEl.textContent = (outStr + (errStr? (outStr? '\n' : '') + errStr : '')) || '(no output)'
+      }catch(e){
+        console.error(e)
+        outEl.textContent = e && e.message ? e.message : String(e)
+      }finally{
+        runBtn.disabled = false
+        statusEl.textContent = 'Ready'
+      }
+    }
+
+    runBtn.addEventListener('click', run)
+    clearBtn.addEventListener('click', ()=> outEl.textContent='')
+    copyBtn.addEventListener('click', ()=> navigator.clipboard && navigator.clipboard.writeText(codeEl.value).catch(()=>{}))
+  </script>
+</body>
+</html>
